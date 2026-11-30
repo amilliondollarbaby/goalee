@@ -81,6 +81,24 @@ ul.list li:first-child{border-top:0}
 .tag{font-size:11px;padding:2px 8px;border-radius:999px;background:var(--soft);color:var(--accent);font-weight:700}
 .tag.warn{background:#fff0b8;color:#8a6400}
 @media (prefers-color-scheme:dark){.tag.warn{background:#4a4023;color:#ffd86b}}
+/* grouped plan */
+.grp{border-top:1px solid var(--line);padding:4px 0}
+.grp:first-of-type{border-top:0}
+.grp summary{list-style:none;display:flex;align-items:center;gap:10px;padding:10px 0;cursor:pointer}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::after{content:"›";color:var(--mute);font-size:18px;transition:transform .15s;margin-left:2px}
+.grp[open] summary::after{transform:rotate(90deg)}
+.grp .gt{font-weight:700}
+.gs{color:var(--mute);font-size:12.5px;font-weight:500}
+.grp summary .amt{margin-left:auto}
+.grp .pb{margin:0 0 6px}
+ul.plist{list-style:none;margin:0 0 6px;padding:0 0 0 20px}
+ul.plist li{display:flex;align-items:center;gap:10px;padding:6px 0;font-size:14px}
+ul.plist .nm{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+ul.plist .amt{font-weight:500}
+ul.plist li.paid{opacity:.55}
+ul.plist .chk{width:20px;height:20px;border-radius:6px}
+ul.plist .chk:checked::after{width:5px;height:9px}
 /* month bars */
 .months{display:flex;align-items:flex-end;gap:5px;height:118px;overflow-x:auto;padding-bottom:2px}
 .mb{flex:1;min-width:34px;display:flex;flex-direction:column;align-items:center;gap:5px;cursor:pointer;height:100%;justify-content:flex-end;border:0;background:transparent;color:var(--mute);font:600 10.5px system-ui;padding:0}
@@ -173,6 +191,7 @@ body.locked #lock{display:grid}
 const KEY='mymoney.v1', LKEY='mymoney.vault.local';
 const TYPES={debt:'Debt',routine:'Routine',savings:'Savings',oneoff:'One-off'};
 const COLORS={debt:'var(--debt)',routine:'var(--routine)',savings:'var(--savings)',oneoff:'var(--oneoff)'};
+const GROUP={debt:'Debts',routine:'Bills & family',savings:'Savings',oneoff:'One-offs'};
 const CATS=['Food','Cats','Transport','Health','Bills','Fun','Other'];
 const MN=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
 const $=s=>document.querySelector(s);
@@ -318,10 +337,18 @@ function vDash(){
     </div></div>
   ${S.dailyBudget>0?`<div class="card"><h2>Daily spending</h2><div class="pb" style="height:12px"><i style="width:${Math.min(sp/S.dailyBudget*100,100)}%;background:${sp>S.dailyBudget?'var(--bad)':'var(--accent)'}"></i></div>
     <p class="sub" style="margin:8px 0 0">${fmt(sp)} of ${fmt(S.dailyBudget)} · ${sp>S.dailyBudget?'over by '+fmt(sp-S.dailyBudget):fmt(S.dailyBudget-sp)+' left'}</p></div>`:''}
-  <div class="card"><h2>This month’s plan <span class="sub">· tick debts as you pay</span></h2>
-    ${items.length?`<ul class="list">${items.map(it=>{const paid=S.paid[it.id+'|'+k];
-      return `<li class="${paid?'paid':''}">${it.type==='debt'?`<input class="chk" type="checkbox" data-a="paid" data-id="${it.id}" ${paid?'checked':''}>`:`<span class="dot c-${it.type}" style="margin:0 7px"></span>`}
-      <span class="grow">${esc(it.name)}</span><span class="amt">${fmt(amt(it,k))}</span></li>`}).join('')}</ul>`:'<p class="mute">Nothing planned for this month.</p>'}</div>
+  <div class="card"><h2>This month’s plan</h2>
+    ${items.length?types.map(t=>{const g=items.filter(it=>it.type===t);if(!g.length)return'';
+      const isD=t==='debt',isP=it=>!!S.paid[it.id+'|'+k],tot=g.reduce((a,it)=>a+amt(it,k),0);
+      const paidAmt=g.filter(isP).reduce((a,it)=>a+amt(it,k),0),np=g.filter(isP).length;
+      const rows=isD?[...g.filter(it=>!isP(it)),...g.filter(isP)]:g;
+      return `<details class="grp" open><summary><span class="dot c-${t}"></span><span class="gt">${GROUP[t]}</span>
+        <span class="gs">${isD?`${np} of ${g.length} paid`:`${g.length} item${g.length===1?'':'s'}`}</span>
+        <b class="amt">${isD&&np?fmt(tot-paidAmt)+'<span class="gs"> left</span>':fmt(tot)}</b></summary>
+        ${isD?`<div class="pb"><i style="width:${tot>0?paidAmt/tot*100:0}%"></i></div>`:''}
+        <ul class="plist">${rows.map(it=>{const p=isP(it);return `<li class="${p?'paid':''}">${isD?`<input class="chk" type="checkbox" data-a="paid" data-id="${it.id}" ${p?'checked':''} aria-label="Paid">`:''}
+          <span class="grow nm">${esc(it.name)}</span><span class="amt">${fmt(amt(it,k))}</span></li>`}).join('')}</ul></details>`}).join('')
+      :'<p class="mute">Nothing planned for this month.</p>'}</div>
   <div class="card"><h2>Month by month <span class="sub">· what remains, tap to jump</span></h2>
     <div class="months">${ms.map((m,i)=>`<button class="mb${m===k?' on':''}${rem[i]<0?' neg':''}" data-a="gomonth" data-m="${m}" title="${lab(m)}: ${fmt(rem[i])}"><i style="height:${Math.max(Math.abs(rem[i])/mxr*84,4)}px"></i>${short(m)}</button>`).join('')}</div></div>
   <button class="btn" data-a="tab" data-v="spend">+ Add an expense</button>`;
