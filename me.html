@@ -57,7 +57,8 @@ nav.bottom .in{display:flex;width:100%;max-width:560px;justify-content:space-bet
 .hero .row{display:flex;gap:18px;flex-wrap:wrap;margin-top:12px;font-size:13px}
 .hero .row b{display:block;font-size:16px}
 .hero .meter{height:8px;border-radius:99px;background:rgba(255,255,255,.55);margin-top:14px;overflow:hidden}
-.hero .meter i{display:block;height:100%;background:#8f4fc0;border-radius:99px}
+.hero .meter i{display:block;height:100%;background:#8f4fc0;border-radius:99px;transition:width .3s}
+.hero.dm{background:linear-gradient(140deg,#b4d4fa 0%,#d4b2f5 55%,#fff1bd 100%)}
 .neg{color:var(--bad)}
 .mute{color:var(--mute)}
 .two{display:grid;gap:14px;grid-template-columns:1fr}
@@ -333,6 +334,17 @@ function render(){
 const emptyCard=()=>`<div class="card empty"><h2>Welcome</h2><p class="mute">Nothing here yet. Import your plan in Settings, or build one in the Plan tab.</p>
   <div class="btns" style="justify-content:center"><button class="btn" data-a="tab" data-v="set">Settings</button><button class="btn ghost" data-a="tab" data-v="plan">Build a plan</button></div></div>`;
 
+function debtMeter(){
+  const ds=S.plan.filter(it=>it.type==='debt');let tot=0,pd=0,last=null;const open=new Set();
+  ds.forEach(it=>Object.entries(it.s||{}).forEach(([m,v])=>{v=+v||0;if(!v)return;tot+=v;
+    if(S.paid[it.id+'|'+m])pd+=v;else{open.add(it.id);if(!last||m>last)last=m}}));
+  if(!tot)return '';const left=tot-pd,pct=pd/tot*100;
+  return `<div class="card hero dm"><div class="k">Total debt left</div>
+    <div class="big">${fmt(left)}</div>
+    <div style="opacity:.85;font-size:13.5px">${fmt(pd)} paid of ${fmt(tot)} · ${Math.floor(pct)}% done</div>
+    <div class="meter"><i style="width:${pct}%"></i></div>
+    <div class="row"><div>Loans still open<b>${open.size} of ${ds.length}</b></div><div>Debt-free<b>${last?lab(last):'Done ♡'}</b></div></div></div>`;
+}
 function vDash(){
   if(!S.plan.length)return emptyCard();
   const k=view.month,inc=S.income,pl=totalOf(k),sp=spent(k),after=inc-pl,left=after-sp;
@@ -342,6 +354,7 @@ function vDash(){
   const noInc=!(inc>0),pdK=S.plan.filter(it=>it.type==='debt'&&S.paid[it.id+'|'+k]).reduce((a,it)=>a+amt(it,k),0);
   const ms=months(),rem=ms.map(m=>noInc?totalOf(m):S.income-totalOf(m)),mxr=Math.max(...rem.map(Math.abs),1);
   return `
+  ${S.debtMeter?debtMeter():''}
   ${noInc?`<div class="card hero"><div class="k">To pay · ${lab(k)}</div>
     <div class="big">${fmt(pl-pdK)}</div>
     <div style="opacity:.85;font-size:13.5px">still to pay this month · ${fmt(pdK)} of ${fmt(pl)} paid</div>
