@@ -394,7 +394,7 @@ function vPlan(){
   return `
   <div class="card"><h2>Add a row</h2>
     <form class="row" data-a="additem">
-      <div><label>Name</label><input type="text" name="name" required placeholder="e.g. Gloan"></div>
+      <div><label>Name</label><input type="text" name="name" required placeholder="e.g. Phone loan"></div>
       <div><label>Type</label><select name="type">${Object.entries(TYPES).map(([v,t])=>`<option value="${v}">${t}</option>`).join('')}</select></div>
       <div><label>Amount / month</label><input type="number" step="0.01" name="amount" required></div>
       <div><label>Starting</label><select name="from">${ms.map(m=>`<option value="${m}">${lab(m)}</option>`).join('')}</select></div>
