@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#e9bde9">
+<meta name="robots" content="noindex,nofollow">
+<title>Our Money</title>
+<style>
+:root{
+  --bg:#fdf5fb;--card:#fffefd;--ink:#3b2a4a;--mute:#8d7b9a;--line:#f1e1f0;--accent:#9a5bc9;--soft:#f5e9fc;
+  --shadow:0 1px 2px rgba(120,60,140,.05),0 14px 32px -16px rgba(150,80,170,.35);
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#1a1424;--card:#251c33;--ink:#f6ecfb;--mute:#b6a4c6;--line:#3a2d4a;--accent:#d9a6f5;--soft:#33264a;
+  --shadow:0 1px 0 rgba(255,255,255,.03);
+}}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.wrap{max-width:720px;margin:0 auto;padding:40px 16px 48px}
+h1{font-family:var(--serif);font-size:30px;margin:0 0 4px;letter-spacing:-.01em}
+h1 span{color:#f06fa4}
+p.sub{color:var(--mute);margin:0 0 26px}
+.cards{display:grid;gap:16px;grid-template-columns:1fr}
+@media(min-width:620px){.cards{grid-template-columns:1fr 1fr}}
+a.card{display:block;text-decoration:none;color:#3b2450;border-radius:24px;padding:24px 22px 22px;position:relative;overflow:hidden;box-shadow:var(--shadow);transition:transform .15s}
+a.card:active{transform:scale(.98)}
+a.card::after{content:"";position:absolute;right:-50px;top:-50px;width:170px;height:170px;border-radius:50%;background:rgba(255,255,255,.4)}
+.c1{background:linear-gradient(140deg,#f9bddb 0%,#d4b2f5 60%,#e6d4fb 100%)}
+.c2{background:linear-gradient(140deg,#b4d4fa 0%,#d4b2f5 60%,#fff1bd 100%)}
+.ico{width:48px;height:48px;border-radius:16px;background:rgba(255,255,255,.6);display:grid;place-items:center;margin-bottom:16px;position:relative;z-index:1}
+.ico svg{width:26px;height:26px;fill:none;stroke:#7a3fa8;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.t{font-family:var(--serif);font-size:24px;font-weight:700;position:relative;z-index:1}
+.d{font-size:13.5px;opacity:.8;margin-top:2px;position:relative;z-index:1}
+.go{margin-top:18px;font-weight:700;font-size:14px;position:relative;z-index:1}
+.foot{margin-top:28px;color:var(--mute);font-size:12.5px;display:flex;gap:8px;align-items:center}
+.foot svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Our Money <span>♡</span></h1>
+  <p class="sub">Pick a page to open.</p>
+  <div class="cards">
+    <a class="card c1" href="me.html">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg></div>
+      <div class="t">Hers</div>
+      <div class="d">Plan, debts, savings</div>
+      <div class="go">Open →</div>
+    </a>
+    <a class="card c2" href="partner.html">
+      <div class="ico"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></div>
+      <div class="t">His</div>
+      <div class="d">SLoans and due dates</div>
+      <div class="go">Open →</div>
+    </a>
+  </div>
+  <div class="foot"><svg viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></svg>Each page has its own password. The numbers are encrypted.</div>
+</div>
+</body>
+</html>
